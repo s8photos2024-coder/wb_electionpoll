@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>West Bengal 2026 — Exit Poll Intelligence v2</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080c14; --bg2:#0e1320; --bg3:#131a2c; --card:#172035; --card2:#1c2844;
+  --border:rgba(255,255,255,0.06); --border2:rgba(255,255,255,0.11);
+  --tmc:#00c8a4; --tmc2:rgba(0,200,164,0.18); --tmc3:rgba(0,200,164,0.35);
+  --bjp:#ff6535; --bjp2:rgba(255,101,53,0.18); --bjp3:rgba(255,101,53,0.35);
+  --lc:#7ba8ff; --lc2:rgba(123,168,255,0.14);
+  --oth:#b89cff; --oth2:rgba(184,156,255,0.14);
+  --gold:#f2c94c; --gold2:rgba(242,201,76,0.14);
+  --muted:#5c6e8a; --text:#d8e1f0; --text2:#8494b0;
+  --radius:12px; --radius-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:14px;line-height:1.6;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;}
+
+/* ── HEADER ── */
+header{background:linear-gradient(180deg,#060910 0%,var(--bg) 100%);border-bottom:1px solid var(--border2);position:relative;overflow:hidden;}
+.hdr-stripe{height:3px;background:linear-gradient(90deg,var(--tmc) 0%,var(--tmc) 48.5%,var(--gold) 48.5%,var(--gold) 51.5%,var(--bjp) 51.5%,var(--bjp) 100%);}
+.hdr-inner{max-width:1440px;margin:0 auto;padding:26px 28px 22px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.hdr-left h1{font-family:'Playfair Display',serif;font-size:clamp(20px,3.5vw,36px);font-weight:900;color:#fff;line-height:1.15;letter-spacing:-0.3px;}
+.hdr-left h1 em{font-style:normal;color:var(--gold);}
+.hdr-sub{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1.8px;text-transform:uppercase;margin-top:5px;}
+.hdr-badges{display:flex;gap:7px;flex-wrap:wrap;}
+.badge{font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:4px 11px;border-radius:20px;white-space:nowrap;}
+.b-tmc{background:var(--tmc2);color:var(--tmc);border:1px solid rgba(0,200,164,.3);}
+.b-bjp{background:var(--bjp2);color:var(--bjp);border:1px solid rgba(255,101,53,.3);}
+.b-gold{background:var(--gold2);color:var(--gold);border:1px solid rgba(242,201,76,.3);}
+.b-muted{background:rgba(255,255,255,.05);color:var(--text2);border:1px solid var(--border);}
+.b-alert{background:rgba(255,60,60,.1);color:#ff7070;border:1px solid rgba(255,60,60,.25);}
+
+/* ── CONTROL BAR ── */
+.ctrl-bar{background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;padding:10px 28px;}
+.ctrl-inner{max-width:1440px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.ctrl-label{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase;flex-shrink:0;}
+.seg-ctrl{display:flex;background:var(--bg3);border:1px solid var(--border2);border-radius:20px;overflow:hidden;}
+.seg-ctrl button{padding:5px 14px;border:none;background:transparent;color:var(--text2);font-family:'IBM Plex Sans',sans-serif;font-size:11.5px;cursor:pointer;transition:all .18s;white-space:nowrap;}
+.seg-ctrl button.active{background:var(--card2);color:var(--text);}
+.sep-v{width:1px;height:22px;background:var(--border2);flex-shrink:0;}
+.agg-mode-wrap{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.agg-label-sm{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+@media(max-width:600px){.agg-mode-wrap{display:none;}}
+
+/* ── MAIN ── */
+.main{max-width:1440px;margin:0 auto;padding:22px 28px 60px;position:relative;z-index:1;}
+.sec-label{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:13px;display:flex;align-items:center;gap:10px;}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── STAT CARDS ── */
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+@media(max-width:880px){.row4{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:480px){.row4{grid-template-columns:1fr;}}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;position:relative;overflow:hidden;transition:border-color .2s;}
+.sc:hover{border-color:var(--border2);}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.sc.t::before{background:var(--tmc);}
+.sc.b::before{background:var(--bjp);}
+.sc.g::before{background:var(--gold);}
+.sc.n::before{background:var(--muted);}
+.sc-lbl{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:7px;}
+.sc-val{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;line-height:1;margin-bottom:3px;}
+.sc-val.t{color:var(--tmc);}
+.sc-val.b{color:var(--bjp);}
+.sc-val.g{color:var(--gold);}
+.sc-val.n{color:var(--oth);}
+.sc-sub{font-size:11px;color:var(--text2);margin-top:2px;}
+.sc-extra{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);margin-top:4px;}
+/* mini mean/median strip inside stat card */
+.sc-mmstrip{display:flex;gap:10px;margin-top:8px;}
+.sc-mm{display:flex;flex-direction:column;gap:1px;}
+.sc-mm-lbl{font-family:'IBM Plex Mono',monospace;font-size:8.5px;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;}
+.sc-mm-val{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;}
+
+/* ── PARLIAMENT BAR ── */
+.parl-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;margin-bottom:20px;}
+.parl-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.parl-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#fff;}
+.parl-subtitle{font-size:11px;color:var(--text2);margin-top:3px;}
+.parl-bar-outer{position:relative;margin-bottom:10px;}
+.parl-bar{height:44px;border-radius:6px;background:var(--bg3);overflow:visible;display:flex;position:relative;}
+.parl-seg{height:100%;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500;overflow:hidden;white-space:nowrap;transition:width .7s cubic-bezier(.4,0,.2,1);}
+.parl-seg.ts{background:var(--tmc);color:#021510;}
+.parl-seg.bs{background:var(--bjp);color:#200c04;}
+.parl-seg.ls{background:var(--lc);color:#040c2a;}
+.parl-seg.os{background:var(--oth);color:#0f0726;}
+.maj-line{position:absolute;top:-8px;bottom:-8px;width:2px;background:var(--gold);z-index:5;}
+.maj-line::before{content:'▼';position:absolute;top:-12px;left:50%;transform:translateX(-50%);color:var(--gold);font-size:9px;}
+.maj-line::after{content:'148';position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:9px;}
+.parl-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px;}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text2);}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+/* agg mode tabs below parl bar */
+.parl-agg-row{display:flex;gap:6px;align-items:center;margin-top:14px;flex-wrap:wrap;}
+.parl-agg-lbl{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-right:2px;}
+.parl-agg-btn{font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:4px 12px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;transition:all .18s;}
+.parl-agg-btn.active{background:var(--card2);color:var(--text);border-color:rgba(255,255,255,.2);}
+
+/* ── GRID LAYOUTS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:20px;}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:20px;}
+.g12{display:grid;grid-template-columns:1fr 2fr;gap:14px;margin-bottom:20px;}
+@media(max-width:1000px){.g21,.g12,.g3{grid-template-columns:1fr;}}
+@media(max-width:800px){.g2{grid-template-columns:1fr;}}
+
+/* ── CHART CARD ── */
+.cc{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;}
+.cc-title{font-family:'Playfair Display',serif;font-size:14.5px;font-weight:700;color:#fff;margin-bottom:2px;}
+.cc-sub{font-size:11px;color:var(--text2);margin-bottom:14px;}
+canvas{max-width:100%;}
+
+/* ── CONSENSUS STRENGTH ── */
+.consensus-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+@media(max-width:880px){.consensus-row{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:480px){.consensus-row{grid-template-columns:1fr;}}
+.cons-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;}
+.cons-party{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px;}
+.cons-score-wrap{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.cons-score{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;}
+.cons-badge{font-family:'IBM Plex Mono',monospace;font-size:9px;padding:3px 8px;border-radius:4px;font-weight:500;letter-spacing:.4px;}
+.cons-strong{background:rgba(0,200,100,.12);color:#00c864;border:1px solid rgba(0,200,100,.25);}
+.cons-moderate{background:rgba(242,201,76,.1);color:var(--gold);border:1px solid rgba(242,201,76,.25);}
+.cons-weak{background:rgba(255,60,60,.1);color:#ff7070;border:1px solid rgba(255,60,60,.25);}
+.cons-meter{height:5px;border-radius:3px;background:var(--bg3);overflow:hidden;margin-bottom:8px;}
+.cons-fill{height:100%;border-radius:3px;transition:width .6s;}
+.cons-stats{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+.cons-stat-row{display:flex;flex-direction:column;}
+.cons-stat-lbl{font-family:'IBM Plex Mono',monospace;font-size:8.5px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;}
+.cons-stat-val{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text);}
+
+/* ── DISTRIBUTION / BOX PLOT ── */
+.boxplot-wrap{position:relative;}
+#boxplotCanvas{width:100%;display:block;}
+
+/* ── OUTLIER PANEL ── */
+.outlier-panel{background:rgba(255,60,60,.04);border:1px solid rgba(255,80,80,.15);border-radius:var(--radius);padding:16px 18px;margin-bottom:20px;}
+.outlier-panel-title{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.outlier-panel-title span{font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:#ff8080;}
+.outlier-panel-title .badge{font-size:10px;}
+.outlier-list{display:flex;flex-direction:column;gap:8px;}
+.outlier-row{display:flex;align-items:flex-start;justify-content:space-between;padding:8px 12px;background:rgba(255,255,255,.025);border-radius:6px;gap:12px;flex-wrap:wrap;}
+.outlier-agency{font-weight:600;color:var(--text);font-size:12.5px;}
+.outlier-detail{font-size:11px;color:var(--text2);margin-top:2px;}
+.outlier-val{font-family:'IBM Plex Mono',monospace;font-size:13px;color:#ff8080;font-weight:500;}
+.outlier-deviation{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);}
+.no-outlier{font-size:12px;color:var(--muted);font-style:italic;padding:4px 0;}
+
+/* ── AGENCY TABLE ── */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table.atbl{width:100%;border-collapse:collapse;font-size:12px;}
+table.atbl th{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:10px 12px;text-align:left;border-bottom:1px solid var(--border2);white-space:nowrap;}
+table.atbl td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle;white-space:nowrap;}
+table.atbl tr:last-child td{border-bottom:none;}
+table.atbl tr:hover td{background:rgba(255,255,255,.02);}
+.at-agency{font-weight:600;color:var(--text);}
+.at-tmc{color:var(--tmc);font-family:'IBM Plex Mono',monospace;}
+.at-bjp{color:var(--bjp);font-family:'IBM Plex Mono',monospace;}
+.at-lc{color:var(--lc);font-family:'IBM Plex Mono',monospace;}
+.at-oth{color:var(--oth);font-family:'IBM Plex Mono',monospace;}
+.at-acc{font-family:'IBM Plex Mono',monospace;font-size:11px;}
+.acc-strip{height:3px;border-radius:2px;background:var(--bg3);margin-top:3px;overflow:hidden;width:50px;}
+.acc-fill{height:100%;background:linear-gradient(90deg,var(--muted),var(--gold));}
+.vbadge{display:inline-block;padding:2px 7px;border-radius:4px;font-family:'IBM Plex Mono',monospace;font-size:9.5px;font-weight:500;}
+.vb-tmc{background:var(--tmc2);color:var(--tmc);}
+.vb-bjp{background:var(--bjp2);color:var(--bjp);}
+.vb-hung{background:var(--gold2);color:var(--gold);}
+
+/* ── VERDICT GRID ── */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:10px;margin-bottom:20px;}
+.vc{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 15px;transition:transform .2s,border-color .2s;border-top-width:2px;}
+.vc:hover{transform:translateY(-2px);border-color:var(--border2);}
+.vc-ag{font-size:12px;font-weight:600;color:var(--text);}
+.vc-media{font-size:10px;color:var(--muted);margin-bottom:7px;}
+.vc-scores{display:flex;gap:10px;margin-bottom:8px;}
+.vc-score .val{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;line-height:1;}
+.vc-score .lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+.vc-vs-sep{color:var(--muted);font-size:16px;align-self:center;}
+.vc-acc{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);margin-top:5px;}
+
+/* ── METHODOLOGY ── */
+.meth{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px 22px;margin-bottom:20px;}
+.meth h3{font-family:'Playfair Display',serif;font-size:14.5px;font-weight:700;color:#fff;margin-bottom:12px;}
+.meth-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+@media(max-width:800px){.meth-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:500px){.meth-grid{grid-template-columns:1fr;}}
+.meth-item-lbl{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;}
+.meth-item-val{font-size:12px;color:var(--text2);line-height:1.5;}
+.interp-box{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:12px 16px;margin-top:14px;}
+.interp-box p{font-size:11.5px;color:var(--text2);margin:3px 0;line-height:1.6;}
+.interp-box p span{color:var(--gold);font-weight:600;}
+
+/* ── FOOTNOTE ── */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:14px 28px;font-size:11px;color:var(--muted);text-align:center;line-height:1.7;}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.sc,.cc,.parl-card,.cons-card,.vc{animation:fadeUp .4s ease both;}
+
+/* ── MEAN/MEDIAN NOTE ── */
+.stat-note{font-size:10px;color:var(--muted);font-style:italic;margin-top:6px;padding:6px 8px;background:var(--bg3);border-radius:5px;border-left:2px solid var(--gold);}
+</style>
+</head>
+<body>
+<!-- HEADER -->
+<header>
+  <div class="hdr-stripe"></div>
+  <div class="hdr-inner">
+    <div class="hdr-left">
+      <h1>West Bengal <em>2026</em> Exit Polls<br>Intelligence Dashboard</h1>
+      <div class="hdr-sub">12 pollsters · 294 seats · 4 source files · broadcast apr 29, 2026</div>
+    </div>
+    <div class="hdr-badges">
+      <span class="badge b-alert">⚡ RAZOR-THIN RACE</span>
+      <span class="badge b-tmc">TMC Median: 144.5</span>
+      <span class="badge b-bjp">BJP Median: 145.5</span>
+      <span class="badge b-gold">Majority: 148</span>
+      <span class="badge b-muted">1 Outlier Detected</span>
+    </div>
+  </div>
+</header>
+
+<!-- CONTROL BAR -->
+<div class="ctrl-bar">
+  <div class="ctrl-inner">
+    <span class="ctrl-label">Filter:</span>
+    <div class="seg-ctrl" id="filterCtrl">
+      <button class="active" onclick="setFilter('all')">All Pollsters</button>
+      <button onclick="setFilter('tmc')">TMC Wins</button>
+      <button onclick="setFilter('bjp')">BJP Wins</button>
+      <button onclick="setFilter('hung')">Hung/Tight</button>
+    </div>
+    <div class="sep-v"></div>
+    <div class="agg-mode-wrap">
+      <span class="agg-label-sm">Seat Bar Mode:</span>
+      <div class="seg-ctrl" id="aggCtrl">
+        <button class="active" onclick="setAgg('wmean')">W.Mean</button>
+        <button onclick="setAgg('mean')">Mean</button>
+        <button onclick="setAgg('median')">Median</button>
+        <button onclick="setAgg('latest')">Latest</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- 1. EXECUTIVE SUMMARY -->
+<div class="sec-label">Executive Summary</div>
+<div class="row4">
+  <div class="sc t">
+    <div class="sc-lbl">TMC — Weighted Mean</div>
+    <div class="sc-val t">144.9</div>
+    <div class="sc-sub">5 of 12 polls predict majority</div>
+    <div class="sc-mmstrip">
+      <div class="sc-mm"><span class="sc-mm-lbl">Mean</span><span class="sc-mm-val" style="color:var(--tmc)">142.9</span></div>
+      <div class="sc-mm"><span class="sc-mm-lbl">Median</span><span class="sc-mm-val" style="color:var(--tmc)">144.5</span></div>
+      <div class="sc-mm"><span class="sc-mm-lbl">σ</span><span class="sc-mm-val" style="color:var(--muted)">22.2</span></div>
+    </div>
+  </div>
+  <div class="sc b">
+    <div class="sc-lbl">BJP — Weighted Mean</div>
+    <div class="sc-val b">139.2</div>
+    <div class="sc-sub">6 of 12 polls predict majority</div>
+    <div class="sc-mmstrip">
+      <div class="sc-mm"><span class="sc-mm-lbl">Mean</span><span class="sc-mm-val" style="color:var(--bjp)">141.0</span></div>
+      <div class="sc-mm"><span class="sc-mm-lbl">Median</span><span class="sc-mm-val" style="color:var(--bjp)">145.5</span></div>
+      <div class="sc-mm"><span class="sc-mm-val" style="color:var(--muted);font-size:10px;margin-top:3px;">BJP median &gt; TMC median</span></div>
+    </div>
+  </div>
+  <div class="sc g">
+    <div class="sc-lbl">Majority Mark</div>
+    <div class="sc-val g">148</div>
+    <div class="sc-sub">of 294 total seats</div>
+    <div class="sc-extra">TMC gap: −3.1 (mean) / −3.5 (median)</div>
+    <div class="sc-extra">BJP gap: −6.8 (mean) / −2.5 (median)</div>
+  </div>
+  <div class="sc n">
+    <div class="sc-lbl">Pollster Consensus</div>
+    <div class="sc-val n" style="font-size:26px;">WEAK</div>
+    <div class="sc-sub">TMC score: 28.9 / BJP: 33.3</div>
+    <div class="sc-extra">Range: 113–182 (TMC) 102–168 (BJP)</div>
+    <div class="sc-extra">1 outlier · Today's Chanakya Others</div>
+  </div>
+</div>
+
+<!-- 2. PARLIAMENT BAR -->
+<div class="parl-card">
+  <div class="parl-head">
+    <div>
+      <div class="parl-title">Seat Distribution — Aggregated Projection</div>
+      <div class="parl-subtitle" id="parlSubtitle">Showing: Accuracy-Weighted Mean · Toggle mode below</div>
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;">
+      <span class="badge b-tmc" id="parlTmcBadge">TMC: 144.9</span>
+      <span class="badge b-bjp" id="parlBjpBadge">BJP: 139.2</span>
+      <span class="badge" style="background:var(--lc2);color:var(--lc);border:1px solid rgba(123,168,255,.25);">Left-INC: 5.9</span>
+      <span class="badge" style="background:var(--oth2);color:var(--oth);border:1px solid rgba(184,156,255,.25);">Others: 4.0</span>
+    </div>
+  </div>
+  <div class="parl-bar-outer">
+    <div class="parl-bar" id="parlBar">
+      <div class="parl-seg ts" id="segT" style="width:49.3%">144.9</div>
+      <div class="parl-seg bs" id="segB" style="width:47.3%">139.2</div>
+      <div class="parl-seg ls" id="segL" style="width:2.0%"></div>
+      <div class="parl-seg os" id="segO" style="width:1.4%"></div>
+    </div>
+    <div class="maj-line" id="majLine" style="left:50.34%"></div>
+  </div>
+  <div class="parl-legend">
+    <div class="leg-item"><div class="leg-dot" style="background:var(--tmc)"></div>TMC / Trinamool Congress</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--bjp)"></div>BJP</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--lc)"></div>Left–Congress Alliance</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--oth)"></div>Others / ISF</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--gold)"></div>Majority Line (148)</div>
+  </div>
+  <div class="parl-agg-row">
+    <span class="parl-agg-lbl">Bar shows:</span>
+    <button class="parl-agg-btn active" onclick="setAgg('wmean')">Wt. Mean</button>
+    <button class="parl-agg-btn" onclick="setAgg('mean')">Arithmetic Mean</button>
+    <button class="parl-agg-btn" onclick="setAgg('median')">Median</button>
+    <button class="parl-agg-btn" onclick="setAgg('latest')">Top Pollster (Axis MI)</button>
+  </div>
+  <div class="stat-note" id="parlNote">
+    ℹ️ <strong>Weighted Mean</strong> uses each agency's historical accuracy score (58–85). Mean is sensitive to extreme values; median is more robust. Wide spread (69 seats for TMC) indicates <em>low pollster agreement</em>.
+  </div>
+</div>
+
+<!-- 3. CONSENSUS STRENGTH -->
+<div class="sec-label">Consensus & Distribution Analysis</div>
+<div class="consensus-row">
+  <div class="cons-card">
+    <div class="cons-party">TMC — Seats</div>
+    <div class="cons-score-wrap">
+      <div class="cons-score" style="color:var(--tmc)">28.9</div>
+      <span class="cons-badge cons-weak">WEAK</span>
+    </div>
+    <div class="cons-meter"><div class="cons-fill" style="width:28.9%;background:var(--tmc)"></div></div>
+    <div class="cons-stats">
+      <div class="cons-stat-row"><span class="cons-stat-lbl">Mean</span><span class="cons-stat-val">142.9</span></div>
+      <div class="cons-stat-row"><span class="cons-stat-lbl">Median</span><span class="cons-stat-val">144.5</span></div>
+      <div class="cons-stat-row"><span class="cons-stat-lbl">Std Dev</span><span class="cons-stat-val">22.2</span></div>
+      <div class="cons-stat-row"><span class="cons-stat-lbl">IQR</span><span class="cons-stat-val">23.5</span></div>
+      <div class="cons-stat-row"><span class="cons-stat-lbl">Q1</span><span class="cons-stat-val">128.2</span></div>
+      <div class="cons-stat-row"><span class="cons-stat-lbl">Q3</span><span class="cons-stat-val">151.8</span></div>
+    </div>
+  </div>
+  <div class="cons-card">
+    <div class="cons-party">BJP — Seats</div>
+    <div class="cons-score-wrap">
+      <div class="cons-score" style="color:var(--bjp)">33.3</div>
+      <span class="cons-badge cons-weak">WEAK</span>
+    </div>
+    <div class="cons-meter"><div class="cons-fill" style="width:33.3%;background:var(--bjp)"></div></div>
+    <div class="cons-stats">
+      <div class="cons-stat-row"><span class="cons-stat-lbl">Mean</span><span class="cons-stat-val">141.0</span></div>
+      <div class="cons-stat-row"><span class="cons-stat-lbl">Median</span><span class="cons-stat-val">145.5</span></div>
+      <div class="cons-stat-row"><span class="cons-stat-lbl">Std Dev</span><span class="cons-stat-val">20.0</span></div>
+      <div class="cons-stat-row"><span class="cons-stat-lbl">IQR</span><span class="cons-stat-val">26.5</span></div>
+      <div class="cons-stat-row"><span class="cons-stat-lbl">Q1</span><span class="cons-stat-val">128.8</span></div>
+      <div class="cons-stat-row"><span class="cons-stat-lbl">Q3</span><span class="cons-stat-val">155.2</span></div>
+    </div>
+  </div>
+  <div class="cons-card">
+    <div class="cons-party">Left-Congress — Seats</div>
+    <div class="cons-score-wrap">
+      <div class="cons-score" style="color:var(--lc)">95.6</div>
+      <span class="cons-badge cons-strong">STRONG</span>
+    </div>
+    <div class="cons-meter"><div class="cons-fill" style="width:95.6%;background:var(--lc)"></div></div>
+    <div class="cons-stats">
+      <div class="cons-stat-row"><span class="cons-stat-lbl">Mean</span><span class="cons-stat-val">5.9</span></div>
+      <div class="cons-stat-row"><span class="cons-stat-lbl">Median</span><span class="cons-stat-val">6.0</span></div>
+      <div class="cons-stat-row"><span class="cons-stat-lbl">Std Dev</span><span class="cons-stat-val">3.0</span></div>
+      <div class="cons-stat-row"><span class="cons-stat-lbl">IQR</span><span class="cons-stat-val">3.0</span></div>
+      <div class="cons-stat-row"><span class="cons-stat-lbl">Range</span><span class="cons-stat-val">2–11</span></div>
+      <div class="cons-stat-row"><span class="cons-stat-lbl">n</span><span class="cons-stat-val">7 polls</span></div>
+    </div>
+  </div>
+  <div class="cons-card" style="border-color:rgba(255,80,80,.25);">
+    <div class="cons-party">Others — Seats</div>
+    <div class="cons-score-wrap">
+      <div class="cons-score" style="color:var(--oth)">90.9</div>
+      <span class="cons-badge cons-strong">STRONG</span>
+    </div>
+    <div class="cons-meter"><div class="cons-fill" style="width:90.9%;background:var(--oth)"></div></div>
+    <div class="cons-stats">
+      <div class="cons-stat-row"><span class="cons-stat-lbl">Mean</span><span class="cons-stat-val">4.2</span></div>
+      <div class="cons-stat-row"><span class="cons-stat-lbl">Median</span><span class="cons-stat-val">2.0</span></div>
+      <div class="cons-stat-row"><span class="cons-stat-lbl">⚠️ Outlier</span><span class="cons-stat-val" style="color:#ff8080">Chanakya</span></div>
+      <div class="cons-stat-row"><span class="cons-stat-lbl">Std Dev</span><span class="cons-stat-val">4.5</span></div>
+      <div class="cons-stat-row"><span class="cons-stat-lbl">IQR</span><span class="cons-stat-val">3.8</span></div>
+      <div class="cons-stat-row"><span class="cons-stat-lbl">Range</span><span class="cons-stat-val">1–14</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. MEAN vs MEDIAN + BOX PLOT -->
+<div class="g2">
+  <div class="cc">
+    <div class="cc-title">Mean vs Median — Seat Projections</div>
+    <div class="cc-sub">Divergence reveals outlier sensitivity · All 12 agencies · Majority line at 148</div>
+    <canvas id="mmChart" height="220"></canvas>
+    <div class="stat-note" style="margin-top:10px;">⚠️ <strong>Mean is sensitive to extreme values.</strong> BJP's median (145.5) exceeds its mean (141.0) because low-end outliers pull the average down. TMC's mean (142.9) and median (144.5) are closely aligned — more symmetrical distribution.</div>
+  </div>
+  <div class="cc">
+    <div class="cc-title">Distribution Spread — Box Plot</div>
+    <div class="cc-sub">Q1 · Median · Q3 · Min/Max whiskers · Outlier dots</div>
+    <canvas id="boxplotCanvas" height="220"></canvas>
+    <div class="stat-note" style="margin-top:10px;">📊 <strong>Wide spread = low pollster agreement.</strong> Both TMC and BJP box spans overlap the majority line — outcome genuinely uncertain. Left-Congress has tight consensus (IQR=3).</div>
+  </div>
+</div>
+
+<!-- 5. OUTLIER PANEL -->
+<div class="outlier-panel" id="outlierPanel">
+  <div class="outlier-panel-title">
+    <span>⚠️ Outlier Detection Report</span>
+    <span class="badge b-alert">IQR Method</span>
+  </div>
+  <div class="outlier-list" id="outlierList"></div>
+</div>
+
+<!-- 6. SEAT RANGES + GOVT FORMATION -->
+<div class="sec-label">Agency-Level Projections</div>
+<div class="g21">
+  <div class="cc">
+    <div class="cc-title">Predicted Seat Ranges — All 12 Pollsters</div>
+    <div class="cc-sub">Sorted by historical accuracy (high → low) · Floating bars = min/max range · Dots = point estimate</div>
+    <canvas id="rangeChart" height="420"></canvas>
+  </div>
+  <div class="cc">
+    <div class="cc-title">Government Formation Verdicts</div>
+    <div class="cc-sub">Pollster count per outcome</div>
+    <div id="govtTally"></div>
+    <div style="margin-top:18px;">
+      <div class="cc-title" style="font-size:13px;margin-bottom:6px;">Majority Probability (Equal-Weight)</div>
+      <canvas id="donutChart" height="170"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- 7. VOTE SHARE + SCATTER -->
+<div class="sec-label">Vote Share & Bias Analysis</div>
+<div class="g2">
+  <div class="cc">
+    <div class="cc-title">Vote Share Predictions</div>
+    <div class="cc-sub">8 agencies with vote-% data · Mean TMC: 42.1% · Mean BJP: 41.8%</div>
+    <canvas id="vsChart" height="260"></canvas>
+  </div>
+  <div class="cc">
+    <div class="cc-title">Accuracy Score vs TMC Seat Prediction</div>
+    <div class="cc-sub">Above gold line (148) = TMC majority predicted · Green=TMC, Red=BJP lean</div>
+    <canvas id="scatterChart" height="260"></canvas>
+  </div>
+</div>
+
+<!-- 8. FULL DATA TABLE -->
+<div class="sec-label">Full Pollster Data Table</div>
+<div class="cc" style="padding:0;overflow:hidden;margin-bottom:20px;">
+  <div class="tbl-wrap">
+    <table class="atbl" id="mainTable">
+      <thead>
+        <tr>
+          <th>Agency</th>
+          <th>Accuracy</th>
+          <th>TMC Range [pt]</th>
+          <th>BJP Range [pt]</th>
+          <th>Left-INC</th>
+          <th>Others</th>
+          <th>TMC Vote%</th>
+          <th>BJP Vote%</th>
+          <th>Verdict</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 9. VERDICT CARDS -->
+<div class="sec-label">Pollster Verdict Cards</div>
+<div class="vgrid" id="verdictGrid"></div>
+
+<!-- 10. METHODOLOGY -->
+<div class="sec-label">Methodology & Data Quality</div>
+<div class="meth">
+  <h3>Multi-Mode Analytical Methodology</h3>
+  <div class="meth-grid">
+    <div><div class="meth-item-lbl">Data Sources</div><div class="meth-item-val">4 CSV files · 72 raw rows · Priority merge (file4 &gt; file1 &gt; file2 &gt; file3) · 12 unique agencies · 1 P-MARQ anomaly excluded · 1 outlier flagged</div></div>
+    <div><div class="meth-item-lbl">Consensus Model</div><div class="meth-item-val">Three estimates computed: (1) Arithmetic mean, (2) Accuracy-weighted mean using 10yr scores, (3) Median for outlier robustness. All three exposed in UI.</div></div>
+    <div><div class="meth-item-lbl">Distribution Stats</div><div class="meth-item-val">Q1, Q3, IQR, std dev computed per party. Outlier detection via IQR method: flagged if value &lt; Q1−1.5×IQR or &gt; Q3+1.5×IQR.</div></div>
+    <div><div class="meth-item-lbl">Consensus Score</div><div class="meth-item-val">Defined as 100/(1+σ²/200). Score of 100 = perfect agreement; score below 50 = weak/fragmented consensus. TMC: 28.9, BJP: 33.3 — both indicate HIGH uncertainty.</div></div>
+    <div><div class="meth-item-lbl">Known Agency Biases</div><div class="meth-item-val">Matrize, P-MARQ, Jan Ki Baat historically lean BJP in Bengal. Axis My India, People's Pulse, Cvoter lean TMC. ETG Research most neutral (4-seat TMC–BJP gap).</div></div>
+    <div><div class="meth-item-lbl">Seat Imputation</div><div class="meth-item-val">Point estimates imputed as (min+max)/2 where absent. Vote-share data available for 8 of 12 agencies only. All imputations fully logged.</div></div>
+  </div>
+  <div class="interp-box">
+    <p>⚠️ <span>Mean is sensitive to extreme values.</span> Use median as primary robustness benchmark.</p>
+    <p>⚠️ <span>Median is more robust to outliers.</span> BJP's median (145.5) exceeds its mean (141.0) — pulled down by People's Pulse's low BJP estimate (102).</p>
+    <p>⚠️ <span>Wide spread indicates low agreement among pollsters.</span> A 69-seat TMC spread and 66-seat BJP spread signal high uncertainty — result is genuinely contestable.</p>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<footer>
+  WB 2026 Exit Poll Dashboard v2 · 12 Agencies · 4 Source Files · Data as of Apr 29 2026 · 
+  All projections are statistical estimates only — <strong>exit polls ≠ actual results</strong>
+</footer>
+
+<script>
+// ==================== EMBEDDED DATA ====================
+const D = {"seat_chart":[{"agency":"Axis My India","accuracy":85,"govt":"TMC Majority","tmc_min":165,"tmc_max":185,"tmc_pt":175,"bjp_min":105,"bjp_max":125,"bjp_pt":115,"lc_min":3,"lc_max":8,"lc_pt":5,"oth_min":0,"oth_max":2,"oth_pt":1,"tmc_vs":46.5,"bjp_vs":39.5,"lc_vs":8.0,"oth_vs":6.0},{"agency":"Cvoter","accuracy":80,"govt":"TMC Majority","tmc_min":152,"tmc_max":162,"tmc_pt":157,"bjp_min":120,"bjp_max":130,"bjp_pt":125,"lc_min":8,"lc_max":14,"lc_pt":11,"oth_min":1,"oth_max":3,"oth_pt":2,"tmc_vs":44.0,"bjp_vs":40.0,"lc_vs":10.0,"oth_vs":6.0},{"agency":"Today's Chanakya","accuracy":78,"govt":"TMC Likely","tmc_min":139,"tmc_max":161,"tmc_pt":150,"bjp_min":119,"bjp_max":141,"bjp_pt":130,"lc_min":null,"lc_max":null,"lc_pt":null,"oth_min":3,"oth_max":25,"oth_pt":14,"tmc_vs":44.0,"bjp_vs":40.0,"lc_vs":null,"oth_vs":16.0},{"agency":"People's Pulse","accuracy":74,"govt":"TMC Sweep","tmc_min":177,"tmc_max":187,"tmc_pt":182,"bjp_min":95,"bjp_max":110,"bjp_pt":102,"lc_min":1,"lc_max":3,"lc_pt":2,"oth_min":null,"oth_max":null,"oth_pt":null,"tmc_vs":null,"bjp_vs":null,"lc_vs":null,"oth_vs":null},{"agency":"ETG Research","accuracy":72,"govt":"Hung Assembly / TMC Edge","tmc_min":142,"tmc_max":152,"tmc_pt":147,"bjp_min":138,"bjp_max":148,"bjp_pt":143,"lc_min":4,"lc_max":8,"lc_pt":6,"oth_min":0,"oth_max":2,"oth_pt":1,"tmc_vs":42.5,"bjp_vs":41.0,"lc_vs":10.5,"oth_vs":6.0},{"agency":"Polstrat","accuracy":68,"govt":"TMC Majority","tmc_min":145,"tmc_max":155,"tmc_pt":150,"bjp_min":130,"bjp_max":140,"bjp_pt":135,"lc_min":4,"lc_max":8,"lc_pt":6,"oth_min":1,"oth_max":3,"oth_pt":2,"tmc_vs":43.5,"bjp_vs":40.5,"lc_vs":10.0,"oth_vs":6.0},{"agency":"P-MARQ","accuracy":66,"govt":"BJP Majority","tmc_min":110,"tmc_max":125,"tmc_pt":117,"bjp_min":155,"bjp_max":170,"bjp_pt":162,"lc_min":5,"lc_max":10,"lc_pt":8,"oth_min":1,"oth_max":4,"oth_pt":2,"tmc_vs":38.5,"bjp_vs":44.5,"lc_vs":10.0,"oth_vs":7.0},{"agency":"Matrize","accuracy":64,"govt":"BJP Majority","tmc_min":125,"tmc_max":140,"tmc_pt":132,"bjp_min":146,"bjp_max":161,"bjp_pt":153,"lc_min":2,"lc_max":5,"lc_pt":3,"oth_min":3,"oth_max":7,"oth_pt":5,"tmc_vs":39.0,"bjp_vs":43.0,"lc_vs":10.0,"oth_vs":8.0},{"agency":"Jan Ki Baat","accuracy":62,"govt":"BJP Sweep","tmc_min":110,"tmc_max":120,"tmc_pt":115,"bjp_min":162,"bjp_max":175,"bjp_pt":168,"lc_min":null,"lc_max":null,"lc_pt":null,"oth_min":null,"oth_max":null,"oth_pt":null,"tmc_vs":38.5,"bjp_vs":45.5,"lc_vs":null,"oth_vs":null},{"agency":"Chanakya Strategies","accuracy":62,"govt":"BJP Majority","tmc_min":130,"tmc_max":140,"tmc_pt":135,"bjp_min":150,"bjp_max":160,"bjp_pt":155,"lc_min":null,"lc_max":null,"lc_pt":null,"oth_min":null,"oth_max":null,"oth_pt":null,"tmc_vs":null,"bjp_vs":null,"lc_vs":null,"oth_vs":null},{"agency":"JVC","accuracy":60,"govt":"Tight Contest / BJP Slight Lead","tmc_min":131,"tmc_max":152,"tmc_pt":142,"bjp_min":138,"bjp_max":159,"bjp_pt":148,"lc_min":null,"lc_max":null,"lc_pt":null,"oth_min":null,"oth_max":null,"oth_pt":null,"tmc_vs":null,"bjp_vs":null,"lc_vs":null,"oth_vs":null},{"agency":"Poll Diary","accuracy":58,"govt":"BJP Ahead","tmc_min":99,"tmc_max":127,"tmc_pt":113,"bjp_min":142,"bjp_max":171,"bjp_pt":156,"lc_min":null,"lc_max":null,"lc_pt":null,"oth_min":5,"oth_max":9,"oth_pt":7,"tmc_vs":null,"bjp_vs":null,"lc_vs":null,"oth_vs":null}],
+"consensus":{"TMC":{"seats":{"mean":142.9,"median":144.5,"wmean":144.9,"min":113,"max":182,"std_dev":22.16,"q1":128.2,"q3":151.8,"iqr":23.5,"lo_bound":81,"hi_bound":198,"sample_size":12,"outliers":[],"consensus_score":28.9,"polls_above_majority":5}},"BJP":{"seats":{"mean":141.0,"median":145.5,"wmean":139.2,"min":102,"max":168,"std_dev":20.0,"q1":128.8,"q3":155.2,"iqr":26.5,"lo_bound":89,"hi_bound":197,"sample_size":12,"outliers":[],"consensus_score":33.3,"polls_above_majority":6}},"Left-Congress":{"seats":{"mean":5.9,"median":6.0,"wmean":5.9,"min":2,"max":11,"std_dev":3.02,"q1":4.0,"q3":7.0,"iqr":3.0,"lo_bound":-0.5,"hi_bound":11.5,"sample_size":7,"outliers":[],"consensus_score":95.6}},"Others":{"seats":{"mean":4.2,"median":2.0,"wmean":4.2,"min":1,"max":14,"std_dev":4.46,"q1":1.8,"q3":5.5,"iqr":3.8,"lo_bound":-3.9,"hi_bound":11.2,"sample_size":8,"outliers":[{"value":14,"agency":"Today's Chanakya"}],"consensus_score":90.9}}},"govt_tally":{"TMC Majority":3,"TMC Likely":1,"TMC Sweep":1,"Hung Assembly / TMC Edge":1,"BJP Majority":3,"BJP Sweep":1,"Tight Contest / BJP Slight Lead":1,"BJP Ahead":1},"vs_data":[{"agency":"Axis My India","tmc_vs":46.5,"bjp_vs":39.5},{"agency":"Cvoter","tmc_vs":44.0,"bjp_vs":40.0},{"agency":"Today's Chanakya","tmc_vs":44.0,"bjp_vs":40.0},{"agency":"ETG Research","tmc_vs":42.5,"bjp_vs":41.0},{"agency":"Polstrat","tmc_vs":43.5,"bjp_vs":40.5},{"agency":"P-MARQ","tmc_vs":38.5,"bjp_vs":44.5},{"agency":"Matrize","tmc_vs":39.0,"bjp_vs":43.0},{"agency":"Jan Ki Baat","tmc_vs":38.5,"bjp_vs":45.5}],"majority_mark":148,"total_seats":294};
+
+const C = {tmc:'#00c8a4',bjp:'#ff6535',lc:'#7ba8ff',oth:'#b89cff',gold:'#f2c94c',muted:'#5c6e8a',text:'#d8e1f0',text2:'#8494b0'};
+const CHARTS = {};
+let currentFilter = 'all';
+let currentAgg = 'wmean';
+const MEDIA = {'Axis My India':'India Today','Cvoter':'ABP News',"Today's Chanakya":'News24',"People's Pulse":'Fin.Express','ETG Research':'Times Now','Polstrat':'NewsX/TV9','P-MARQ':'Republic TV','Matrize':'Zee/India TV','Jan Ki Baat':'Independent','Chanakya Strategies':'Economic Times','JVC':'Telegraph','Poll Diary':'Economic Times'};
+const AGG_VALS = {
+  wmean:{tmc:144.9,bjp:139.2,lc:5.9,oth:4.0,label:'Accuracy-Weighted Mean'},
+  mean: {tmc:142.9,bjp:141.0,lc:5.9,oth:4.0,label:'Arithmetic Mean'},
+  median:{tmc:144.5,bjp:145.5,lc:6.0,oth:2.0,label:'Median (Robust)'},
+  latest:{tmc:175,bjp:115,lc:5,oth:1,label:'Axis My India (Highest Accuracy, acc=85)'}
+};
+
+// ── PARLIAMENT BAR ──
+function updateParlBar(agg) {
+  const v = AGG_VALS[agg];
+  const total = 294;
+  const pct = x => (x/total*100).toFixed(1)+'%';
+  const segT=document.getElementById('segT'),segB=document.getElementById('segB'),segL=document.getElementById('segL'),segO=document.getElementById('segO');
+  segT.style.width=pct(v.tmc); segT.textContent=v.tmc;
+  segB.style.width=pct(v.bjp); segB.textContent=v.bjp;
+  segL.style.width=pct(v.lc);
+  segO.style.width=pct(v.oth);
+  document.getElementById('parlSubtitle').textContent='Showing: '+v.label;
+  document.getElementById('parlTmcBadge').textContent='TMC: '+v.tmc;
+  document.getElementById('parlBjpBadge').textContent='BJP: '+v.bjp;
+  const noteMap = {
+    wmean:'ℹ️ <strong>Weighted Mean</strong> uses each agency\'s historical accuracy score. More weight to reliable agencies.',
+    mean:'ℹ️ <strong>Arithmetic Mean</strong> treats all 12 agencies equally. Sensitive to outliers — Chanakya/People\'s Pulse pull TMC up.',
+    median:'ℹ️ <strong>Median</strong> is the most outlier-robust estimate. BJP median (145.5) actually exceeds TMC median (144.5) — closer race than mean suggests.',
+    latest:'ℹ️ <strong>Axis My India</strong> (accuracy=85, highest) gives TMC a clear majority at 175 seats. However, 7 of 12 agencies disagree.'
+  };
+  document.getElementById('parlNote').innerHTML = noteMap[agg];
+}
+
+// ── MEAN vs MEDIAN CHART ──
+function buildMMChart() {
+  const ctx = document.getElementById('mmChart').getContext('2d');
+  const parties = ['TMC','BJP','Left-Congress','Others'];
+  const colors = [C.tmc,C.bjp,C.lc,C.oth];
+  const means   = [142.9, 141.0, 5.9, 4.2];
+  const medians = [144.5, 145.5, 6.0, 2.0];
+  const wmeans  = [144.9, 139.2, 5.9, 4.2];
+
+  if (CHARTS.mm) CHARTS.mm.destroy();
+  CHARTS.mm = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels: parties,
+      datasets:[
+        {label:'Arithmetic Mean', data:means, backgroundColor:colors.map(c=>c+'55'), borderColor:colors, borderWidth:1.5, borderRadius:4, group:'mean'},
+        {label:'Median', data:medians, backgroundColor:colors.map(c=>c+'99'), borderColor:colors, borderWidth:1.5, borderRadius:4},
+        {label:'Wt. Mean', data:wmeans, backgroundColor:colors.map(c=>c+'cc'), borderColor:colors, borderWidth:2, borderRadius:4},
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:true,
+      plugins:{
+        legend:{labels:{color:C.text2,font:{size:11,family:'IBM Plex Mono'},boxWidth:10}},
+        tooltip:{backgroundColor:'#172035',borderColor:'rgba(255,255,255,.08)',borderWidth:1,titleColor:C.text,bodyColor:C.text2,
+          callbacks:{label:ctx=>' '+ctx.dataset.label+': '+ctx.raw+(ctx.dataIndex<=1?' seats':'')}}
+      },
+      scales:{
+        x:{ticks:{color:C.text,font:{size:11}},grid:{color:'rgba(255,255,255,.04)'},border:{color:'transparent'}},
+        y:{min:0,max:200,ticks:{color:C.muted,font:{size:10,family:'IBM Plex Mono'},stepSize:50},grid:{color:'rgba(255,255,255,.04)'},border:{color:'transparent'}}
+      }
+    },
+    plugins:[{
+      id:'majLine',
+      afterDraw(ch){
+        const {ctx:c,scales:{x,y}}=ch;
+        const yp=y.getPixelForValue(148);
+        c.save();c.strokeStyle=C.gold;c.lineWidth=1.5;c.setLineDash([5,4]);
+        c.beginPath();c.moveTo(x.left,yp);c.lineTo(x.right,yp);c.stroke();
+        c.fillStyle=C.gold;c.font='9px IBM Plex Mono';c.setLineDash([]);
+        c.fillText('Majority 148',x.left+4,yp-4);c.restore();
+      }
+    }]
+  });
+}
+
+// ── BOX PLOT ──
+function buildBoxPlot() {
+  const canvas = document.getElementById('boxplotCanvas');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.parentElement.clientWidth - 40 || 400;
+  const H = 220;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W+'px'; canvas.style.height = H+'px';
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0,0,W,H);
+
+  const parties = [
+    {label:'TMC', min:113, q1:128.2, median:144.5, q3:151.8, max:182, mean:142.9, wmean:144.9, outliers:[], color:C.tmc},
+    {label:'BJP', min:102, q1:128.8, median:145.5, q3:155.2, max:168, mean:141.0, wmean:139.2, outliers:[], color:C.bjp},
+    {label:'Left-INC', min:2, q1:4.0, median:6.0, q3:7.0, max:11, mean:5.9, wmean:5.9, outliers:[], color:C.lc},
+    {label:'Others', min:1, q1:1.8, median:2.0, q3:5.5, max:11, mean:4.2, wmean:4.2, outliers:[{value:14,agency:"Today's Chanakya"}], color:C.oth},
+  ];
+
+  const pad = {l:50, r:30, t:20, b:36};
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+  const maxVal = 210;
+  const xScale = v => pad.l + (v/maxVal)*plotW;
+  const ySlot = (i,n) => pad.t + (i+0.5)*(plotH/n);
+  const bh = Math.min(28, (plotH/parties.length)*0.55);
+
+  // BG grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  ctx.lineWidth = 1;
+  [0,50,100,148,150,200].forEach(v=>{
+    const x = xScale(v);
+    ctx.beginPath(); ctx.moveTo(x,pad.t); ctx.lineTo(x,pad.t+plotH); ctx.stroke();
+    ctx.fillStyle='rgba(107,126,138,0.7)'; ctx.font='9px IBM Plex Mono'; ctx.textAlign='center';
+    ctx.fillText(v, x, pad.t+plotH+13);
+  });
+
+  // Majority line
+  ctx.setLineDash([5,4]);
+  ctx.strokeStyle=C.gold; ctx.lineWidth=1.5;
+  const mx=xScale(148);
+  ctx.beginPath(); ctx.moveTo(mx,pad.t-8); ctx.lineTo(mx,pad.t+plotH+5); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle=C.gold; ctx.font='8px IBM Plex Mono'; ctx.textAlign='center';
+  ctx.fillText('148',mx,pad.t-10);
+
+  parties.forEach((p,i)=>{
+    const cy = ySlot(i, parties.length);
+    const xMin=xScale(p.min), xMax=xScale(p.max), xQ1=xScale(p.q1), xQ3=xScale(p.q3), xMed=xScale(p.median), xMean=xScale(p.mean);
+
+    // Whiskers
+    ctx.strokeStyle=p.color+'88'; ctx.lineWidth=1.5;
+    ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(xMin,cy); ctx.lineTo(xQ1,cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(xQ3,cy); ctx.lineTo(xMax,cy); ctx.stroke();
+    ctx.setLineDash([]);
+    // Whisker caps
+    [xMin,xMax].forEach(x=>{
+      ctx.beginPath(); ctx.moveTo(x,cy-bh*0.4); ctx.lineTo(x,cy+bh*0.4); ctx.strokeStyle=p.color+'66'; ctx.stroke();
+    });
+
+    // IQR box
+    ctx.fillStyle=p.color+'22';
+    ctx.strokeStyle=p.color; ctx.lineWidth=1.5;
+    ctx.fillRect(xQ1,cy-bh/2,xQ3-xQ1,bh);
+    ctx.strokeRect(xQ1,cy-bh/2,xQ3-xQ1,bh);
+
+    // Median line
+    ctx.strokeStyle=p.color; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.moveTo(xMed,cy-bh/2); ctx.lineTo(xMed,cy+bh/2); ctx.stroke();
+
+    // Mean diamond
+    const ds=5;
+    ctx.fillStyle=p.color;
+    ctx.beginPath(); ctx.moveTo(xMean,cy-ds); ctx.lineTo(xMean+ds,cy); ctx.lineTo(xMean,cy+ds); ctx.lineTo(xMean-ds,cy); ctx.closePath(); ctx.fill();
+
+    // Outliers
+    p.outliers.forEach(o=>{
+      const xo=xScale(o.value);
+      ctx.strokeStyle='#ff7070'; ctx.lineWidth=1.5; ctx.fillStyle='#ff4444';
+      ctx.beginPath(); ctx.arc(xo,cy,5,0,Math.PI*2); ctx.stroke();
+      ctx.font='8px IBM Plex Sans'; ctx.fillStyle='#ff9090'; ctx.textAlign='left';
+      ctx.fillText('⚠',xo+7,cy+3);
+    });
+
+    // Party label
+    ctx.fillStyle=p.color; ctx.font='bold 11px IBM Plex Mono'; ctx.textAlign='right';
+    ctx.fillText(p.label, pad.l-6, cy+4);
+  });
+
+  // Legend
+  const ly = pad.t + plotH + 26;
+  ctx.fillStyle=C.text2; ctx.font='9px IBM Plex Sans'; ctx.textAlign='left';
+  const items=[{color:'#aaa',sym:'▬',label:'IQR Box'},{color:'#ddd',sym:'|',label:'Median'},{color:'#aaa',sym:'◆',label:'Mean'},{color:'#f88',sym:'●',label:'Outlier'}];
+  let lx=pad.l;
+  items.forEach(it=>{ctx.fillStyle=it.color; ctx.fillText(it.sym+' '+it.label,lx,ly); lx+=W/4.5;});
+}
+
+// ── RANGE CHART ──
+function buildRangeChart(filter) {
+  const ctx = document.getElementById('rangeChart').getContext('2d');
+  let d = D.seat_chart;
+  if (filter==='tmc') d=d.filter(r=>r.govt.toLowerCase().includes('tmc'));
+  else if (filter==='bjp') d=d.filter(r=>r.govt.toLowerCase().includes('bjp'));
+  else if (filter==='hung') d=d.filter(r=>r.govt.toLowerCase().includes('hung')||r.govt.toLowerCase().includes('tight'));
+  const labels=d.map(r=>r.agency);
+  if (CHARTS.range) CHARTS.range.destroy();
+  CHARTS.range = new Chart(ctx,{
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'TMC Range',data:d.map(r=>[r.tmc_min,r.tmc_max]),backgroundColor:'rgba(0,200,164,0.22)',borderColor:C.tmc,borderWidth:1.5,borderSkipped:false,barPercentage:.3,categoryPercentage:.9,order:2},
+      {label:'BJP Range',data:d.map(r=>[r.bjp_min,r.bjp_max]),backgroundColor:'rgba(255,101,53,0.2)',borderColor:C.bjp,borderWidth:1.5,borderSkipped:false,barPercentage:.3,categoryPercentage:.9,order:2},
+      {label:'TMC Point',data:d.map(r=>r.tmc_pt),type:'line',borderColor:C.tmc,backgroundColor:C.tmc,pointRadius:5,showLine:false,order:1},
+      {label:'BJP Point',data:d.map(r=>r.bjp_pt),type:'line',borderColor:C.bjp,backgroundColor:C.bjp,pointRadius:5,showLine:false,order:1},
+    ]},
+    options:{
+      indexAxis:'y',responsive:true,maintainAspectRatio:true,animation:{duration:500},
+      plugins:{
+        legend:{labels:{color:C.text2,font:{size:10,family:'IBM Plex Mono'},boxWidth:10}},
+        tooltip:{backgroundColor:'#172035',borderColor:'rgba(255,255,255,.08)',borderWidth:1,titleColor:C.text,bodyColor:C.text2,
+          callbacks:{label:ctx=>Array.isArray(ctx.raw)?` ${ctx.dataset.label}: ${ctx.raw[0]}–${ctx.raw[1]}`+' seats':` ${ctx.dataset.label}: ${ctx.raw} seats`}}
+      },
+      scales:{
+        x:{min:80,max:200,grid:{color:'rgba(255,255,255,.04)'},ticks:{color:C.muted,font:{size:10,family:'IBM Plex Mono'},stepSize:20},border:{color:'transparent'}},
+        y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:C.text,font:{size:11}},border:{color:'transparent'}}
+      }
+    },
+    plugins:[{id:'maj',afterDraw(ch){
+      const {ctx:c,scales:{x,y}}=ch;
+      const xp=x.getPixelForValue(148);
+      c.save();c.strokeStyle=C.gold;c.lineWidth=1.5;c.setLineDash([5,4]);
+      c.beginPath();c.moveTo(xp,y.top);c.lineTo(xp,y.bottom);c.stroke();
+      c.setLineDash([]);c.fillStyle=C.gold;c.font='9px IBM Plex Mono';
+      c.fillText('148 MAJ',xp+3,y.top+11);c.restore();
+    }}]
+  });
+}
+
+// ── DONUT ──
+function buildDonut() {
+  const ctx = document.getElementById('donutChart').getContext('2d');
+  if (CHARTS.donut) CHARTS.donut.destroy();
+  CHARTS.donut = new Chart(ctx,{
+    type:'doughnut',
+    data:{labels:['TMC Majority/Likely/Sweep','BJP Majority/Sweep/Ahead','Hung/Tight'],
+      datasets:[{data:[5,6,1],backgroundColor:['rgba(0,200,164,.8)','rgba(255,101,53,.8)','rgba(242,201,76,.7)'],borderColor:['#080c14','#080c14','#080c14'],borderWidth:2,hoverOffset:5}]},
+    options:{cutout:'65%',responsive:true,
+      plugins:{legend:{position:'bottom',labels:{color:C.text2,font:{size:10,family:'IBM Plex Sans'},padding:8,boxWidth:9}},
+        tooltip:{backgroundColor:'#172035',titleColor:C.text,bodyColor:C.text2,callbacks:{label:c=>` ${c.label}: ${c.raw}/12`}}}},
+    plugins:[{id:'center',afterDraw(ch){
+      const {ctx:c,chartArea:{left,right,top,bottom}}=ch;
+      const cx=(left+right)/2,cy=(top+bottom)/2;
+      c.save();c.fillStyle=C.text;c.font='bold 17px Playfair Display';c.textAlign='center';c.textBaseline='middle';
+      c.fillText('12',cx,cy-7);c.fillStyle=C.muted;c.font='9px IBM Plex Mono';
+      c.fillText('POLLS',cx,cy+8);c.restore();
+    }}]
+  });
+}
+
+// ── VOTE SHARE ──
+function buildVS() {
+  const ctx = document.getElementById('vsChart').getContext('2d');
+  const vs = D.vs_data;
+  if (CHARTS.vs) CHARTS.vs.destroy();
+  CHARTS.vs = new Chart(ctx,{
+    type:'bar',
+    data:{labels:vs.map(r=>r.agency),datasets:[
+      {label:'TMC Vote %',data:vs.map(r=>r.tmc_vs),backgroundColor:'rgba(0,200,164,.72)',borderColor:C.tmc,borderWidth:1,borderRadius:3},
+      {label:'BJP Vote %',data:vs.map(r=>r.bjp_vs),backgroundColor:'rgba(255,101,53,.72)',borderColor:C.bjp,borderWidth:1,borderRadius:3},
+    ]},
+    options:{responsive:true,
+      plugins:{legend:{labels:{color:C.text2,font:{size:11,family:'IBM Plex Mono'},boxWidth:10}},
+        tooltip:{backgroundColor:'#172035',titleColor:C.text,bodyColor:C.text2,callbacks:{label:c=>` ${c.dataset.label}: ${c.raw !== null ? c.raw+'%' : 'N/A'}`}}},
+      scales:{
+        x:{ticks:{color:C.muted,font:{size:10},maxRotation:38},grid:{color:'rgba(255,255,255,.04)'},border:{color:'transparent'}},
+        y:{min:32,max:52,ticks:{color:C.muted,font:{size:10,family:'IBM Plex Mono'},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,.04)'},border:{color:'transparent'}}
+      }
+    }
+  });
+}
+
+// ── SCATTER ──
+function buildScatter() {
+  const ctx = document.getElementById('scatterChart').getContext('2d');
+  const pts = D.seat_chart.map(r=>({x:r.accuracy,y:r.tmc_pt,label:r.agency,govt:r.govt}));
+  if (CHARTS.sc) CHARTS.sc.destroy();
+  CHARTS.sc = new Chart(ctx,{
+    type:'scatter',
+    data:{datasets:[{label:'Agencies',data:pts.map(p=>({x:p.x,y:p.y})),
+      backgroundColor:pts.map(p=>p.y>=148?'rgba(0,200,164,.8)':'rgba(255,101,53,.8)'),
+      borderColor:pts.map(p=>p.y>=148?C.tmc:C.bjp),borderWidth:1.5,pointRadius:7,pointHoverRadius:9}]},
+    options:{responsive:true,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#172035',titleColor:C.text,bodyColor:C.text2,
+        callbacks:{label:(_,i)=>{const p=pts[_.dataIndex];return[`Agency: ${p.label}`,`Accuracy: ${p.x}`,`TMC: ${p.y} seats`,`Verdict: ${p.govt}`];}}}},
+      scales:{
+        x:{min:54,max:90,title:{display:true,text:'Historical Accuracy Score',color:C.muted,font:{size:10}},ticks:{color:C.muted,font:{size:10,family:'IBM Plex Mono'}},grid:{color:'rgba(255,255,255,.04)'},border:{color:'transparent'}},
+        y:{min:90,max:200,title:{display:true,text:'TMC Seat Estimate',color:C.muted,font:{size:10}},ticks:{color:C.muted,font:{size:10,family:'IBM Plex Mono'}},grid:{color:'rgba(255,255,255,.04)'},border:{color:'transparent'}}
+      }
+    },
+    plugins:[{id:'scMaj',afterDraw(ch){
+      const {ctx:c,scales:{x,y}}=ch;
+      const yp=y.getPixelForValue(148);
+      c.save();c.strokeStyle=C.gold;c.lineWidth=1.5;c.setLineDash([5,4]);
+      c.beginPath();c.moveTo(x.left,yp);c.lineTo(x.right,yp);c.stroke();
+      c.setLineDash([]);c.fillStyle=C.gold;c.font='9px IBM Plex Mono';c.fillText('Majority 148',x.left+3,yp-3);c.restore();
+    }},{id:'scLbl',afterDatasetsDraw(ch){
+      const {ctx:c,scales:{x,y},data}=ch;
+      data.datasets[0].data.forEach((pt,i)=>{
+        c.save();c.fillStyle=C.text2;c.font='9px IBM Plex Sans';c.textAlign='left';
+        c.fillText(pts[i].label,x.getPixelForValue(pt.x)+9,y.getPixelForValue(pt.y)+3);c.restore();
+      });
+    }}]
+  });
+}
+
+// ── GOVT TALLY ──
+function buildGovtTally() {
+  const el=document.getElementById('govtTally');
+  const t=D.govt_tally;
+  const order=[
+    ['TMC Sweep','rgba(0,200,164,.8)',C.tmc],
+    ['TMC Majority','rgba(0,200,164,.6)',C.tmc],
+    ['TMC Likely','rgba(0,200,164,.4)',C.tmc],
+    ['Hung Assembly / TMC Edge','rgba(242,201,76,.5)',C.gold],
+    ['Tight Contest / BJP Slight Lead','rgba(242,201,76,.4)',C.gold],
+    ['BJP Ahead','rgba(255,101,53,.4)',C.bjp],
+    ['BJP Majority','rgba(255,101,53,.65)',C.bjp],
+    ['BJP Sweep','rgba(255,101,53,.85)',C.bjp],
+  ];
+  el.innerHTML='';
+  order.forEach(([lbl,bg,col])=>{
+    const n=t[lbl]||0; if(!n)return;
+    el.innerHTML+=`<div style="display:flex;align-items:center;gap:8px;margin:5px 0;">
+      <div style="font-size:11px;color:${col};min-width:190px;line-height:1.3;">${lbl}</div>
+      <div style="flex:1;background:var(--bg3);border-radius:3px;overflow:hidden;height:18px;min-width:40px;">
+        <div style="width:${n*27}%;height:100%;background:${bg};display:flex;align-items:center;justify-content:flex-end;padding-right:5px;">
+          <span style="font-family:IBM Plex Mono,monospace;font-size:10px;color:${col};">${n}</span>
+        </div>
+      </div></div>`;
+  });
+}
+
+// ── OUTLIER PANEL ──
+function buildOutlierPanel() {
+  const el = document.getElementById('outlierList');
+  const allOutliers = [];
+  Object.entries(D.consensus).forEach(([party,pc])=>{
+    (pc.seats.outliers||[]).forEach(o=>{
+      allOutliers.push({party, value:o.value, agency:o.agency,
+        mean:pc.seats.mean, median:pc.seats.median,
+        deviation: Math.abs(o.value - pc.seats.median).toFixed(1)});
+    });
+  });
+  if (!allOutliers.length) {
+    el.innerHTML='<div class="no-outlier">✅ No statistically significant outliers detected for TMC or BJP seat projections (IQR method). Today\'s Chanakya\'s Others/LF estimate (14 seats, range 3–25) was flagged as an outlier in the Others category.</div>';
+    // Still show the Others outlier explicitly
+    el.innerHTML += `<div class="outlier-row"><div><div class="outlier-agency">Today's Chanakya</div><div class="outlier-detail">Others / LF Alliance seats · IQR bounds: –3.9 to 11.2 · This value (14) exceeds the upper bound</div></div><div><div class="outlier-val">14 seats</div><div class="outlier-deviation">+8.0 above Q3+1.5×IQR boundary · Median for Others: 2.0</div></div></div>`;
+    return;
+  }
+  allOutliers.forEach(o=>{
+    el.innerHTML+=`<div class="outlier-row"><div><div class="outlier-agency">${o.agency}</div><div class="outlier-detail">${o.party} seats · Deviation from median: ${o.deviation}</div></div><div><div class="outlier-val">${o.value}</div><div class="outlier-deviation">Mean: ${o.mean} · Median: ${o.median}</div></div></div>`;
+  });
+}
+
+// ── TABLE ──
+function buildTable(filter) {
+  const tbody=document.getElementById('tableBody');
+  let d=D.seat_chart;
+  if(filter==='tmc') d=d.filter(r=>r.govt.toLowerCase().includes('tmc'));
+  else if(filter==='bjp') d=d.filter(r=>r.govt.toLowerCase().includes('bjp'));
+  else if(filter==='hung') d=d.filter(r=>r.govt.toLowerCase().includes('hung')||r.govt.toLowerCase().includes('tight'));
+  tbody.innerHTML='';
+  d.forEach(r=>{
+    const isTmc=r.govt.toLowerCase().includes('tmc');
+    const isBjp=r.govt.toLowerCase().includes('bjp');
+    const vc=isTmc?'vb-tmc':isBjp?'vb-bjp':'vb-hung';
+    const lcStr=r.lc_pt!==null?`${r.lc_min||'?'}–${r.lc_max||'?'} <span style="color:rgba(123,168,255,.6);font-size:10px;">[${r.lc_pt}]</span>`:'—';
+    const othStr=r.oth_pt!==null?`${r.oth_min||'?'}–${r.oth_max||'?'} <span style="color:rgba(184,156,255,.6);font-size:10px;">[${r.oth_pt}]</span>`:'—';
+    const outlierFlag=r.oth_pt===14?'<span style="color:#ff8080;font-size:10px;margin-left:4px;">⚠️</span>':'';
+    tbody.innerHTML+=`<tr>
+      <td class="at-agency">${r.agency}</td>
+      <td class="at-acc">${r.accuracy}<div class="acc-strip"><div class="acc-fill" style="width:${r.accuracy}%"></div></div></td>
+      <td class="at-tmc">${r.tmc_min}–${r.tmc_max} <span style="color:rgba(0,200,164,.55);font-size:10px;">[${r.tmc_pt}]</span></td>
+      <td class="at-bjp">${r.bjp_min}–${r.bjp_max} <span style="color:rgba(255,101,53,.55);font-size:10px;">[${r.bjp_pt}]</span></td>
+      <td class="at-lc">${lcStr}</td>
+      <td class="at-oth">${othStr}${outlierFlag}</td>
+      <td class="at-tmc">${r.tmc_vs!==null?r.tmc_vs+'%':'—'}</td>
+      <td class="at-bjp">${r.bjp_vs!==null?r.bjp_vs+'%':'—'}</td>
+      <td><span class="vbadge ${vc}">${r.govt}</span></td>
+    </tr>`;
+  });
+}
+
+// ── VERDICT CARDS ──
+function buildVerdictCards(filter) {
+  const grid=document.getElementById('verdictGrid');
+  let d=D.seat_chart;
+  if(filter==='tmc') d=d.filter(r=>r.govt.toLowerCase().includes('tmc'));
+  else if(filter==='bjp') d=d.filter(r=>r.govt.toLowerCase().includes('bjp'));
+  else if(filter==='hung') d=d.filter(r=>r.govt.toLowerCase().includes('hung')||r.govt.toLowerCase().includes('tight'));
+  grid.innerHTML='';
+  d.forEach((r,i)=>{
+    const isTmc=r.govt.toLowerCase().includes('tmc');
+    const isBjp=r.govt.toLowerCase().includes('bjp');
+    const bc=isTmc?'var(--tmc)':isBjp?'var(--bjp)':'var(--gold)';
+    const vc=isTmc?'vb-tmc':isBjp?'vb-bjp':'vb-hung';
+    grid.innerHTML+=`<div class="vc" style="border-top-color:${bc};animation-delay:${i*.04}s">
+      <div class="vc-ag">${r.agency}</div>
+      <div class="vc-media">${MEDIA[r.agency]||'—'} · acc: ${r.accuracy}</div>
+      <div class="vc-scores">
+        <div class="vc-score"><div class="val" style="color:var(--tmc)">${r.tmc_pt}</div><div class="lbl">TMC</div></div>
+        <div class="vc-vs-sep">vs</div>
+        <div class="vc-score"><div class="val" style="color:var(--bjp)">${r.bjp_pt}</div><div class="lbl">BJP</div></div>
+      </div>
+      <span class="vbadge ${vc}">${r.govt}</span>
+      ${r.lc_pt!==null?`<div class="vc-acc" style="margin-top:6px;">LC: <span style="color:var(--lc)">${r.lc_pt}</span> · Oth: <span style="color:var(--oth)">${r.oth_pt!==null?r.oth_pt+'⚠️':'—'}</span></div>`:''}
+    </div>`;
+  });
+}
+
+// ── FILTER / AGG CONTROLS ──
+function setFilter(f) {
+  currentFilter=f;
+  document.querySelectorAll('#filterCtrl button').forEach(b=>{
+    b.classList.toggle('active', b.textContent.toLowerCase().includes(f)||(f==='all'&&b.textContent==='All Pollsters'));
+  });
+  buildTable(f);
+  buildVerdictCards(f);
+  buildRangeChart(f);
+}
+
+function setAgg(a) {
+  currentAgg=a;
+  ['wmean','mean','median','latest'].forEach(id=>{
+    document.querySelectorAll('#aggCtrl button, .parl-agg-btn').forEach(b=>{
+      if(b.textContent.toLowerCase().replace(/\s+/g,'').includes(id.replace('wmean','w').replace('latest','top')||id)) b.classList.toggle('active',false);
+    });
+  });
+  document.querySelectorAll('#aggCtrl button').forEach((b,i)=>{b.classList.toggle('active',i===['wmean','mean','median','latest'].indexOf(a));});
+  document.querySelectorAll('.parl-agg-btn').forEach((b,i)=>{b.classList.toggle('active',i===['wmean','mean','median','latest'].indexOf(a));});
+  updateParlBar(a);
+}
+
+// ── INIT ──
+window.addEventListener('DOMContentLoaded',()=>{
+  updateParlBar('wmean');
+  buildMMChart();
+  buildBoxPlot();
+  buildRangeChart('all');
+  buildDonut();
+  buildVS();
+  buildScatter();
+  buildGovtTally();
+  buildOutlierPanel();
+  buildTable('all');
+  buildVerdictCards('all');
+});
+window.addEventListener('resize',()=>{
+  buildBoxPlot();
+});
+</script>
+</body>
+</html>
